@@ -23,10 +23,5 @@
   },
   "dependencies": {
     "zod": "^4.6.7"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild"
-    ]
   }
 }
