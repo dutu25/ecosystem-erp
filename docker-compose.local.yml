@@ -1,0 +1,99 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: eco-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: ecosystem_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: eco-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    container_name: eco-auth-service
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - PORT=3001
+      - DATABASE_URL=postgres://admin:password123@postgres:5432/ecosystem_dev
+      - REDIS_URL=redis://redis:6379
+      - COOKIE_DOMAIN=localhost
+    depends_on:
+      - postgres
+      - redis
+
+  logistics-api:
+    build:
+      context: .
+      dockerfile: services/logistics-api/Dockerfile
+    container_name: eco-logistics-api
+    restart: unless-stopped
+    ports:
+      - "3003:3003"
+    environment:
+      - PORT=3003
+      - DATABASE_URL=postgres://admin:password123@postgres:5432/ecosystem_dev
+    depends_on:
+      - postgres
+
+  shell-portal:
+    build:
+      context: .
+      dockerfile: apps/shell-portal/Dockerfile
+    container_name: eco-shell-portal
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+    depends_on:
+      - auth-service
+      - logistics-api
+
+  project-logistics:
+    build:
+      context: .
+      dockerfile: apps/project-logistics/Dockerfile
+    container_name: eco-project-logistics
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      - PORT=3002
+      - NODE_ENV=production
+    depends_on:
+      - auth-service
+      - logistics-api
+
+  api-gateway:
+    image: nginx:alpine
+    container_name: eco-api-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - auth-service
+      - logistics-api
+
+volumes:
+  pg_data:
+  redis_data:

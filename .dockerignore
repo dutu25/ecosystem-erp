@@ -1,0 +1,43 @@
+# Git
+.git
+.gitignore
+.github/
+
+# Documentation & Markdown
+README.md
+CHANGELOG.md
+DEPLOYMENT.md
+LICENSE
+
+# Dependencies
+node_modules
+**/node_modules
+
+# Build Outputs & Cache
+.next
+**/.next
+dist
+**/dist
+build
+**/build
+.turbo
+**/.turbo
+
+# Environment Files
+.env
+.env.*
+!.env.example
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode
+
+# Large Archives & Logs
+*.tar.gz
+*.zip
+logs
+*.log
+
+# Docker Compose / Local testing configs
+docker-compose.local.yml
