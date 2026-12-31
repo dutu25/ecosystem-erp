@@ -14,7 +14,7 @@ const app = new Elysia()
     set.headers['Access-Control-Allow-Origin'] = origin;
     set.headers['Access-Control-Allow-Credentials'] = 'true';
     set.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
-    set.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
+    set.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, ngrok-skip-browser-warning';
 
     if (request.method === 'OPTIONS') {
       set.status = 204;

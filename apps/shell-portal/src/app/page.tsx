@@ -19,7 +19,12 @@ export default function LauncherDashboard() {
 
   useEffect(() => {
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
-    fetch(`${API_URL}/auth/me`, { credentials: 'include' })
+    fetch(`${API_URL}/auth/me`, {
+      credentials: 'include',
+      headers: {
+        'ngrok-skip-browser-warning': 'true',
+      },
+    })
       .then(async (res) => {
         if (!res.ok) { router.push('/login'); return; }
         const data = await res.json();
@@ -32,7 +37,13 @@ export default function LauncherDashboard() {
   const handleLogout = async () => {
     try {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
-      await fetch(`${API_URL}/auth/logout`, { method: 'POST', credentials: 'include' });
+      await fetch(`${API_URL}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          'ngrok-skip-browser-warning': 'true',
+        },
+      });
     } catch (e) {
       console.error(e);
     } finally {

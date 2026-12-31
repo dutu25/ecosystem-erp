@@ -31,7 +31,10 @@ export default function LoginPage() {
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'ngrok-skip-browser-warning': 'true',
+        },
         credentials: 'include',
         body: JSON.stringify(payload),
       });

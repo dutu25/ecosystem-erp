@@ -23,7 +23,11 @@ export default function LogisticsDashboard() {
 
   const fetchShipments = async () => {
     try {
-      const res = await fetch(`${API_URL}/shipments`);
+      const res = await fetch(`${API_URL}/shipments`, {
+        headers: {
+          'ngrok-skip-browser-warning': 'true',
+        },
+      });
       const data = await res.json();
       setShipments(data.shipments || []);
       setError(null);
@@ -41,7 +45,10 @@ export default function LogisticsDashboard() {
     try {
       const res = await fetch(`${API_URL}/shipments`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'ngrok-skip-browser-warning': 'true',
+        },
         body: JSON.stringify({ origin, destination, recipientName }),
       });
       if (!res.ok) throw new Error('Failed to create shipment');
