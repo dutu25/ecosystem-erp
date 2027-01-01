@@ -19,10 +19,17 @@ export default function LoginPage() {
     setSuccessMessage('');
     setLoading(true);
 
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+    if (!API_URL && typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
+      setError('Configuration Error: NEXT_PUBLIC_API_URL is not set in Vercel environment variables. Please add NEXT_PUBLIC_API_URL pointing to your backend API in your Vercel project settings.');
+      setLoading(false);
+      return;
+    }
+
+    const resolvedApiUrl = API_URL || 'http://localhost:8080';
     const endpoint = isRegistering
-      ? `${API_URL}/auth/register`
-      : `${API_URL}/auth/login`;
+      ? `${resolvedApiUrl}/auth/register`
+      : `${resolvedApiUrl}/auth/login`;
 
     const payload = isRegistering
       ? { email, password, name }

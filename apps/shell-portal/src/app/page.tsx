@@ -18,8 +18,14 @@ export default function LauncherDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
-    fetch(`${API_URL}/auth/me`, {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+    if (!API_URL && typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
+      console.error('NEXT_PUBLIC_API_URL is not configured.');
+      setLoading(false);
+      return;
+    }
+    const resolvedApiUrl = API_URL || 'http://localhost:8080';
+    fetch(`${resolvedApiUrl}/auth/me`, {
       credentials: 'include',
       headers: {
         'ngrok-skip-browser-warning': 'true',
