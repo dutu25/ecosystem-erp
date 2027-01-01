@@ -9,18 +9,6 @@ const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || 'localhost';
 const SESSION_TTL = 7 * 24 * 60 * 60; // 7 days in seconds
 
 const app = new Elysia()
-  .onRequest(({ request, set }) => {
-    const origin = request.headers.get('origin') || 'http://localhost:3000';
-    set.headers['Access-Control-Allow-Origin'] = origin;
-    set.headers['Access-Control-Allow-Credentials'] = 'true';
-    set.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
-    set.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization, ngrok-skip-browser-warning';
-
-    if (request.method === 'OPTIONS') {
-      set.status = 204;
-      return '';
-    }
-  })
   .get('/health', () => ({ status: 'ok', service: 'auth-service' }))
   .post(
     '/auth/register',

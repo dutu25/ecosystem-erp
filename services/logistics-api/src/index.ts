@@ -6,18 +6,6 @@ import { shipments, vehicles, drivers } from './db/schema';
 const PORT = process.env.PORT || 3003;
 
 const app = new Elysia()
-  .onRequest(({ request, set }) => {
-    const origin = request.headers.get('origin') || '*';
-    set.headers['Access-Control-Allow-Origin'] = origin;
-    set.headers['Access-Control-Allow-Credentials'] = 'true';
-    set.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
-    set.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
-
-    if (request.method === 'OPTIONS') {
-      set.status = 204;
-      return '';
-    }
-  })
   .get('/health', () => ({ status: 'ok', service: 'logistics-api' }))
   
   // Shipments endpoints
