@@ -1,6 +1,6 @@
 # Stage 1: Prune monorepo for auth-service
 FROM oven/bun:latest AS pruner
-RUN npm install -g turbo
+RUN apt-get update && apt-get install -y npm && npm install -g turbo
 WORKDIR /app
 COPY . .
 RUN turbo prune --scope=@ecosystem-erp/auth-service --docker

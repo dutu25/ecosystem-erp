@@ -9,6 +9,9 @@ const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN || 'localhost';
 const SESSION_TTL = 7 * 24 * 60 * 60; // 7 days in seconds
 
 const app = new Elysia()
+  .onRequest(({ request }) => {
+    console.log(`[Auth Service] Incoming: ${request.method} ${request.url}`);
+  })
   .get('/health', () => ({ status: 'ok', service: 'auth-service' }))
   .post(
     '/auth/register',
@@ -58,7 +61,7 @@ const app = new Elysia()
   )
   .post(
     '/auth/login',
-    async ({ body, cookie: { session_id }, set }) => {
+    async ({ request, body, cookie: { session_id }, set }) => {
       const { email, password } = body;
 
       // Find user
@@ -85,13 +88,19 @@ const app = new Elysia()
       // Store session in Redis
       await redis.set(`session:${sessionId}`, JSON.stringify(sessionData), 'EX', SESSION_TTL);
 
+      // Determine cookie domain and secure flag dynamically
+      const hostHeader = request.headers.get('x-forwarded-host') || request.headers.get('host') || 'localhost';
+      const hostname = hostHeader.split(':')[0];
+      const isHttps = request.headers.get('x-forwarded-proto') === 'https' || process.env.NODE_ENV === 'production';
+      const cookieDomain = process.env.COOKIE_DOMAIN || (hostname === 'localhost' ? 'localhost' : hostname);
+
       // Set HttpOnly Cookie
       session_id.value = sessionId;
       session_id.httpOnly = true;
-      session_id.secure = false; // Set to true in production with HTTPS
+      session_id.secure = isHttps;
       session_id.sameSite = 'lax';
       session_id.path = '/';
-      session_id.domain = COOKIE_DOMAIN;
+      session_id.domain = cookieDomain;
       session_id.maxAge = SESSION_TTL;
 
       return {
@@ -143,7 +152,7 @@ const app = new Elysia()
       },
     };
   })
-  .post('/auth/logout', async ({ cookie: { session_id }, set }) => {
+  .post('/auth/logout', async ({ request, cookie: { session_id }, set }) => {
     const sessionId = session_id?.value;
 
     if (sessionId) {
@@ -151,11 +160,15 @@ const app = new Elysia()
       await redis.del(`session:${sessionId}`);
     }
 
+    const hostHeader = request.headers.get('x-forwarded-host') || request.headers.get('host') || 'localhost';
+    const hostname = hostHeader.split(':')[0];
+    const cookieDomain = process.env.COOKIE_DOMAIN || (hostname === 'localhost' ? 'localhost' : hostname);
+
     // Clear cookie
     session_id.value = '';
     session_id.httpOnly = true;
     session_id.path = '/';
-    session_id.domain = COOKIE_DOMAIN;
+    session_id.domain = cookieDomain;
     session_id.maxAge = 0;
 
     return { message: 'Logged out successfully' };
